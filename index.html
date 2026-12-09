@@ -102,7 +102,6 @@ nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px;align-it
 .status{margin-top:18px;font-weight:700}
 .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
 .acts a,.acts button{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:99px;text-decoration:none;font:600 16px Fredoka,sans-serif;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
-.acts .wa{background:#25d366;border-color:#25d366;color:#fff}
 .conf{position:fixed;top:-20px;width:10px;height:16px;border-radius:3px;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 </style>
@@ -119,13 +118,9 @@ nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px;align-it
    CONFIGURACIÓN: edita solo esta parte
    ========================================================= */
 const CONFIG = {
-  // Correo donde quieres recibir las respuestas (vía FormSubmit, gratis y sin cuenta).
-  // La primera vez que alguien responda te llegará un correo para ACTIVAR el formulario.
-  emailTo: "guayacansebastian@gmail.com",
-  // Opcional: tu número de WhatsApp con indicativo y sin "+" (ej. "573001234567").
-  // Sirve de respaldo: al final aparece un botón para enviarte las respuestas por WhatsApp.
-  whatsapp: "",
-  subject: "💌 Cositas de Angie Valeria",
+  // URL de la aplicación web de Google Apps Script (ver guardar-respuestas.gs).
+  // El script escribe cada envío como tabla en respuestas/respuestas.md del repositorio.
+  endpoint: "",
   title: "Angie Valeria, este formulario es para saber cositas sobre ti",
   intro: "Para preguntarlas una sola vez y no olvidarlas nunca 💛. Responde con calma, no hay respuestas incorrectas.",
   thanks: "¡Gracias, mi amor! Ya quedó todo guardadito conmigo 💛"
@@ -331,39 +326,34 @@ function lines() {
   if (t) out.push(["Intentos de decir que NO", String(t)]);
   return out;
 }
-function textSummary() { return `${CONFIG.subject}\n\n` + lines().map(([q, a]) => `• ${q}\n  ${a}`).join("\n\n"); }
 
 function endView() {
-  const wa = `https://wa.me/${encodeURIComponent(CONFIG.whatsapp)}?text=${encodeURIComponent(textSummary())}`;
   return `<div class="center">${mascot()}<h1 class="q">¡Terminaste!</h1>
-    <p class="status" id="status">Enviando tus respuestas…</p>
+    <p class="status" id="status">Guardando tus respuestas…</p>
     <ul class="summary">${lines().map(([q, a]) => `<li><b>${esc(q)}</b>${esc(a)}</li>`).join("")}</ul>
     <div class="acts" id="acts" hidden>
-      <a class="wa" href="${esc(wa)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
-      <button type="button" id="copy">Copiar respuestas</button>
-      <button type="button" id="again">Editar</button>
+      <button type="button" id="retry">Intentar de nuevo</button>
+      <button type="button" id="again">Editar respuestas</button>
     </div></div>`;
 }
 
 async function send() {
   const st = $("#status"), acts = $("#acts");
-  $("#copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(textSummary()); $("#copy").textContent = "¡Copiado!"; } catch (e) { $("#copy").textContent = "No se pudo copiar"; } });
-  $("#again").addEventListener("click", () => { sent = false; i = 1; dir = -1; render(); });
-  if (sent) { st.textContent = CONFIG.thanks; acts.hidden = false; return; }
-  if (!CONFIG.emailTo) { st.textContent = "Envíame tus respuestas con el botón de abajo 👇"; acts.hidden = false; return; }
-  const body = { _subject: CONFIG.subject, _template: "table", _captcha: "false" };
-  lines().forEach(([q, a]) => { body[q] = a; });
+  $("#again").addEventListener("click", () => { i = 1; dir = -1; render(); });
+  $("#retry").addEventListener("click", () => { acts.hidden = true; st.textContent = "Guardando tus respuestas…"; send(); });
+  if (sent) { st.textContent = CONFIG.thanks; return; }
+  if (!CONFIG.endpoint) { st.textContent = "Falta configurar dónde guardar las respuestas."; acts.hidden = false; return; }
   try {
-    const r = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(CONFIG.emailTo), {
-      method: "POST", headers: {"Content-Type": "application/json", "Accept": "application/json"}, body: JSON.stringify(body)
+    const r = await fetch(CONFIG.endpoint, {
+      method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"},
+      body: JSON.stringify({respuestas: lines()})
     });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok || String(d.success) === "false") throw new Error(d.message || "error");
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || "error");
     sent = true; st.textContent = CONFIG.thanks; confetti();
     try { localStorage.removeItem(KEY); } catch (e) {}
-    acts.hidden = false; $("#again").hidden = true;
   } catch (e) {
-    st.textContent = "Ups, no se pudieron enviar automáticamente. Usa WhatsApp o copia tus respuestas 👇";
+    st.textContent = "Ups, no se pudieron guardar. Revisa tu conexión e inténtalo de nuevo.";
     acts.hidden = false;
   }
 }
