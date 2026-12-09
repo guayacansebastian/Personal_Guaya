@@ -134,7 +134,6 @@ const QUESTIONS = [
   {id:"salado", type:"text", q:"¿Cuál es tu comida salada favorita?", ph:"Esa que pedirías siempre"},
   {id:"dulce", type:"text", q:"¿Y tu postre o antojo dulce favorito?", ph:"Chocolate, helado, torta de…"},
   {id:"joyas", type:"choice", multi:true, q:"¿Qué joyería te gusta usar?", hint:"Puedes elegir varias.", options:["Aretes","Collares","Pulseras","Anillos","Tobilleras","Relojes"], other:true},
-  {id:"metal", type:"choice", q:"¿Dorado, plateado o…?", options:["Dorado","Plateado","Oro rosa","Me da igual si es lindo"]},
   {id:"aromas", type:"choice", multi:true, q:"¿Qué aromas te enamoran?", hint:"Para perfumes, velas, cremas… Puedes elegir varios.", options:["Florales","Dulces (vainilla, caramelo)","Frutales o cítricos","Amaderados","Frescos, a limpio"], other:true},
   {id:"tallas", type:"sizes", q:"Ahora sí, las tallas 🤫", hint:"Solo para atinarle a la primera. Deja en blanco lo que no sepas.", fields:[
     ["camisas","Camisas / blusas","Ej. S"],["camisetas","Camisetas","Ej. M"],["pantalones","Pantalones","Ej. 8 o 28"],
@@ -146,8 +145,8 @@ const QUESTIONS = [
   {id:"planes", type:"choice", multi:true, q:"¿Qué experiencias te harían feliz como regalo?", hint:"Puedes elegir varias.", options:["Cena especial","Escapada de fin de semana","Día de spa","Concierto o show","Clase de algo nuevo","Picnic bonito"], other:true},
   {id:"amor", type:"choice", q:"¿Qué te hace sentir más querida?", options:["Palabras bonitas","Tiempo juntos","Regalos y detalles","Que me ayuden con cosas","Abrazos y besos"]},
   {id:"nogusta", type:"long", q:"¿Algo que NO te guste recibir o que deba evitar?", hint:"Alergias, colores, olores, cosas que ya tienes de sobra…", ph:"Mejor saberlo ahora 😅"},
-  {id:"beso", type:"yesno", q:"Pregunta muy seria: ¿me debes un beso de los largos la próxima vez que nos veamos? 😏", hint:"Solo hay una respuesta correcta."},
-  {id:"extra", type:"long", q:"¿Algo más que quieras que sepa?", hint:"Opcional. Antojos, sueños, lo que quieras.", ph:"Escribe lo que quieras"}
+  {id:"extra", type:"long", q:"¿Algo más que quieras que sepa?", hint:"Opcional. Antojos, sueños, lo que quieras.", ph:"Escribe lo que quieras"},
+  {id:"chunchullo", type:"yesno", q:"¿Vamos por chunchullo asado con arroz y papa salada? 🤤", hint:"Piénsalo bien… o no tanto."}
 ];
 /* ========================================================= */
 
@@ -320,7 +319,7 @@ function back() { if (i > 0) { i--; dir = -1; render(); } }
 
 function lines() {
   const out = QUESTIONS.map(q => [q.q, display(q)]);
-  const t = ans.beso_intentos;
+  const t = ans.chunchullo_intentos;
   if (t) out.push(["Intentos de decir que NO", String(t)]);
   return out;
 }
@@ -352,7 +351,7 @@ async function send() {
     sent = true; st.textContent = CONFIG.thanks; confetti();
     try { localStorage.removeItem(KEY); } catch (e) {}
   } catch (e) {
-    st.textContent = "Ups, no se pudieron guardar. Revisa tu conexión e inténtalo de nuevo.";
+    st.textContent = "Ups, no se pudieron enviar (" + (e && e.message ? e.message : "error") + "). Inténtalo de nuevo.";
     acts.hidden = false;
   }
 }
