@@ -148,7 +148,7 @@ const QUESTIONS = [
   {id:"amor", sticker:3, type:"choice", q:"¿Qué te hace sentir más querida?", options:["Palabras bonitas","Tiempo juntos","Regalos y detalles","Que me ayuden con cosas","Abrazos y besos"]},
   {id:"nogusta", sticker:12, type:"long", q:"¿Algo que NO te guste recibir o que deba evitar?", hint:"Alergias, colores, olores, cosas que ya tienes de sobra…", ph:"Mejor saberlo ahora 😅"},
   {id:"extra", sticker:5, type:"long", q:"¿Algo más que quieras que sepa?", hint:"Opcional. Antojos, sueños, lo que quieras.", ph:"Escribe lo que quieras"},
-  {id:"chunchullo", sticker:11, type:"yesno", q:"¿Vamos por chunchullo asado con arroz y papa salada? 🤤", hint:"Piénsalo bien… o no tanto."}
+  {id:"chunchullo", sticker:2, type:"yesno", q:"¿Vamos por chunchullo asado con arroz y papa salada? 🤤", hint:"Piénsalo bien… o no tanto."}
 ];
 /* ========================================================= */
 
@@ -317,7 +317,7 @@ function lines() {
 }
 
 function endView() {
-  return `<div class="center">${stk(3, true)}<h1 class="q">¡Terminaste!</h1>
+  return `<div class="center">${stk(11, true)}<h1 class="q">¡Terminaste!</h1>
     <p class="status" id="status">Guardando tus respuestas…</p>
     <ul class="summary">${lines().map(([q, a]) => `<li><b>${esc(q)}</b>${esc(a)}</li>`).join("")}</ul>
     <div class="acts" id="acts" hidden>
