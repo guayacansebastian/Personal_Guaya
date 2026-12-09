@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cositas de Angie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: juguetón y cariñoso, una pregunta a la vez, como un juego de cartas
+   IDEA: una tarjeta postal que cambia de color pastel en cada pregunta
+   PICTURE: la tarjeta misma, con un sobre-mascota en la portada y confeti al final
+   COLOUR/TYPE: menta, durazno, lavanda, mantequilla, cielo, rosa; Fredoka títulos + Nunito texto
+   LAYOUT: una columna centrada, navegación abajo, todo cabe en un teléfono */
+:root{--bg:#d9f5e8;--ac:#2f9e74;--ink:#2b2540;--soft:#6b6480;--card:#fffdfb}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;font:17px/1.55 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg);transition:background .6s ease;overflow-x:clip}
+h1,h2{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{min-height:100%;display:grid;place-items:center;padding:24px 16px;position:relative;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(2px);opacity:.55;pointer-events:none;transition:background .6s}
+.b1{width:340px;height:340px;background:#fff;top:-120px;left:-100px}
+.b2{width:260px;height:260px;background:var(--ac);opacity:.14;bottom:-80px;right:-60px}
+.b3{width:120px;height:120px;background:#fff;bottom:18%;left:8%;opacity:.4}
+.card{position:relative;width:min(560px,100%);background:var(--card);border-radius:28px;padding:28px clamp(20px,5vw,40px) 24px;box-shadow:0 2px 0 rgba(43,37,64,.06),0 24px 60px -20px rgba(43,37,64,.25);display:flex;flex-direction:column;min-height:min(560px,calc(100vh - 48px))}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.bar{flex:1;height:8px;border-radius:99px;background:rgba(43,37,64,.08);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ac);border-radius:99px;transition:width .45s ease,background .6s}
+.count{font-size:14px;font-weight:700;color:var(--soft);white-space:nowrap}
+#stage{flex:1;display:flex;flex-direction:column;justify-content:center}
+.slide{animation:in .4s ease both}
+.slide.back{animation-name:inb}
+@keyframes in{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes inb{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.num{display:inline-block;font:600 14px Fredoka,sans-serif;color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,#fff);padding:4px 12px;border-radius:99px;margin-bottom:14px}
+.q{font-size:clamp(26px,5.5vw,34px)}
+.hint{color:var(--soft);margin:10px 0 0;font-size:16px}
+.field{margin-top:24px}
+.inp{width:100%;font-size:20px;padding:14px 4px;border:0;border-bottom:3px solid rgba(43,37,64,.15);background:transparent;transition:border-color .2s}
+.inp:focus{outline:none;border-color:var(--ac)}
+textarea.inp{min-height:110px;resize:vertical;border:3px solid rgba(43,37,64,.12);border-radius:16px;padding:14px 16px;font-size:18px}
+textarea.inp:focus{border-color:var(--ac)}
+</style>
+
+<div class="app">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <main class="card" aria-live="polite">
+    <div class="top"><div class="bar"><i id="fill"></i></div><span class="count" id="count"></span></div>
+    <section id="stage"></section>
+
+<style>
+.opts{display:grid;gap:10px;margin-top:24px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:54px;padding:12px 16px;border-radius:16px;border:2px solid rgba(43,37,64,.1);background:#fff;cursor:pointer;font-weight:600;transition:transform .12s,border-color .2s,background .2s}
+.opt:hover{border-color:var(--ac);transform:translateY(-1px)}
+.opt kbd{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;font:600 14px Fredoka,sans-serif;background:rgba(43,37,64,.06);color:var(--soft)}
+.opt.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,#fff)}
+.opt.on kbd{background:var(--ac);color:#fff}
+.other{margin-top:4px}
+.scale{margin-top:28px;text-align:center}
+.big{font:600 clamp(56px,14vw,84px)/1 Fredoka,sans-serif;color:var(--ac)}
+.face{font-size:40px;height:52px}
+input[type=range]{width:100%;accent-color:var(--ac);height:36px;margin-top:10px}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);font-weight:600}
+.yn{position:relative;height:150px;margin-top:28px}
+.yn button{position:absolute;min-width:120px;height:56px;border-radius:18px;border:0;font:600 20px Fredoka,sans-serif;cursor:pointer;transition:left .25s ease,top .25s ease,transform .2s}
+.yes{left:8%;top:40px;background:var(--ac);color:#fff;box-shadow:0 8px 20px -8px var(--ac)}
+.yes:hover{transform:scale(1.06)}
+.no{left:calc(92% - 120px);top:40px;background:#fff;border:2px solid rgba(43,37,64,.12)!important}
+.taunt{text-align:center;color:var(--soft);font-weight:700;min-height:26px;margin-top:6px}
+.sizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:4px 18px;margin-top:18px}
+.sizes label{display:block}.sizes span{display:block;font-size:13px;font-weight:700;color:var(--soft);margin-top:8px}
+.sizes .inp{font-size:17px;padding:8px 2px}
+.err{color:#c43d5a;font-weight:700;font-size:15px;min-height:22px;margin-top:10px}
+</style>
+
+<style>
+nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px;align-items:center}
+.btn{min-height:50px;padding:0 22px;border-radius:99px;border:0;cursor:pointer;font:600 17px Fredoka,sans-serif;transition:transform .12s,background .6s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.prev{background:transparent;color:var(--soft)}
+.prev:hover{color:var(--ink)}
+.next{background:var(--ink);color:#fff;margin-left:auto}
+.next:hover{background:var(--ac)}
+.btn[hidden]{display:none}
+.kb{font-size:13px;color:var(--soft);text-align:right;margin-top:8px}
+@media (hover:none){.kb{display:none}}
+.mascot{width:150px;height:auto;margin:0 auto 22px;display:block;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-2deg)}}
+.center{text-align:center}
+.summary{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:8px;max-height:240px;overflow:auto;text-align:left}
+.summary li{background:rgba(43,37,64,.04);border-radius:12px;padding:8px 12px;font-size:15px}
+.summary b{display:block;font-size:13px;color:var(--soft)}
+.status{margin-top:18px;font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.acts a,.acts button{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:99px;text-decoration:none;font:600 16px Fredoka,sans-serif;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.acts .wa{background:#25d366;border-color:#25d366;color:#fff}
+.conf{position:fixed;top:-20px;width:10px;height:16px;border-radius:3px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+    <nav>
+      <button class="btn prev" id="prev" type="button">← Anterior</button>
+      <button class="btn next" id="next" type="button">Empezar →</button>
+    </nav>
+    <div class="kb" id="kb">Pulsa <b>Enter ↵</b> para seguir</div>
+  </main>
+</div>
+
+<script>
+/* =========================================================
+   CONFIGURACIÓN: edita solo esta parte
+   ========================================================= */
+const CONFIG = {
+  // Correo donde quieres recibir las respuestas (vía FormSubmit, gratis y sin cuenta).
+  // La primera vez que alguien responda te llegará un correo para ACTIVAR el formulario.
+  emailTo: "guayacansebastian@gmail.com",
+  // Opcional: tu número de WhatsApp con indicativo y sin "+" (ej. "573001234567").
+  // Sirve de respaldo: al final aparece un botón para enviarte las respuestas por WhatsApp.
+  whatsapp: "",
+  subject: "💌 Cositas de Angie Valeria",
+  title: "Angie Valeria, este formulario es para saber cositas sobre ti",
+  intro: "Para preguntarlas una sola vez y no olvidarlas nunca 💛. Responde con calma, no hay respuestas incorrectas.",
+  thanks: "¡Gracias, mi amor! Ya quedó todo guardadito conmigo 💛"
+};
+
+// Tipos: text, long, date, choice (multi:true para varias, other:true para "Otro"), scale, yesno
+const QUESTIONS = [
+  {id:"color", type:"text", q:"¿Cuál es tu color favorito?", hint:"Si tienes varios, ponlos todos.", ph:"Ej. lila, verde menta…"},
+  {id:"flores", type:"choice", multi:true, q:"¿Qué flores te gustan más?", hint:"Puedes elegir varias.", options:["Rosas","Girasoles","Tulipanes","Lirios","Orquídeas","Margaritas"], other:true},
+  {id:"salado", type:"text", q:"¿Cuál es tu comida salada favorita?", ph:"Esa que pedirías siempre"},
+  {id:"dulce", type:"text", q:"¿Y tu postre o antojo dulce favorito?", ph:"Chocolate, helado, torta de…"},
+  {id:"joyas", type:"choice", multi:true, q:"¿Qué joyería te gusta usar?", hint:"Puedes elegir varias.", options:["Aretes","Collares","Pulseras","Anillos","Tobilleras","Relojes"], other:true},
+  {id:"metal", type:"choice", q:"¿Dorado, plateado o…?", options:["Dorado","Plateado","Oro rosa","Me da igual si es lindo"]},
+  {id:"estilo", type:"choice", q:"¿Qué estilo de joyería va más contigo?", options:["Delicada y minimalista","Llamativa, que se note","Vintage o con historia","Divertida y de colores"]},
+  {id:"aromas", type:"choice", multi:true, q:"¿Qué aromas te enamoran?", hint:"Para perfumes, velas, cremas… Puedes elegir varios.", options:["Florales","Dulces (vainilla, caramelo)","Frutales o cítricos","Amaderados","Frescos, a limpio"], other:true},
+  {id:"perfume", type:"text", q:"¿Hay algún perfume que ames o que siempre hayas querido?", ph:"Marca y nombre, si te acuerdas"},
+  {id:"tallas", type:"sizes", q:"Ahora sí, las tallas 🤫", hint:"Solo para atinarle a la primera. Deja en blanco lo que no sepas.", fields:[
+    ["camisas","Camisas / blusas","Ej. S"],["camisetas","Camisetas","Ej. M"],["pantalones","Pantalones","Ej. 8 o 28"],
+    ["zapatos","Zapatos","Ej. 37"],["medias","Medias","Ej. talla única"],["brasier","Lencería: brasier","Ej. 34B"],
+    ["panty","Lencería: panty","Ej. S"],["anillo","Anillo","Ej. 6"],["accesorios","Otros accesorios","Ej. correa M"]]},
+  {id:"marcas", type:"text", q:"¿Tienes tiendas o marcas favoritas?", ph:"Ropa, maquillaje, lo que sea"},
+  {id:"nopractico", type:"long", q:"Un regalo NADA práctico, pero que te parezca lindo o divertido", hint:"Ese que no sirve para nada pero te haría sonreír.", ph:"Ej. un peluche gigante de…"},
+  {id:"practico", type:"long", q:"Un regalo COMPLETAMENTE práctico que te encantaría", hint:"Algo que de verdad usarías todos los días.", ph:"Ej. una buena cafetera, un morral…"},
+  {id:"planes", type:"choice", multi:true, q:"¿Qué experiencias te harían feliz como regalo?", hint:"Puedes elegir varias.", options:["Cena especial","Escapada de fin de semana","Día de spa","Concierto o show","Clase de algo nuevo","Picnic bonito"], other:true},
+  {id:"amor", type:"choice", q:"¿Qué te hace sentir más querida?", options:["Palabras bonitas","Tiempo juntos","Regalos y detalles","Que me ayuden con cosas","Abrazos y besos"]},
+  {id:"sorpresa", type:"scale", q:"¿Qué tanto te gustan las sorpresas?", min:1, max:10, start:7, lo:"Prefiero elegir yo", hi:"¡Sorpréndeme!"},
+  {id:"nogusta", type:"long", q:"¿Algo que NO te guste recibir o que deba evitar?", hint:"Alergias, colores, olores, cosas que ya tienes de sobra…", ph:"Mejor saberlo ahora 😅"},
+  {id:"beso", type:"yesno", q:"Pregunta muy seria: ¿me debes un beso de los largos la próxima vez que nos veamos? 😏", hint:"Solo hay una respuesta correcta."},
+  {id:"extra", type:"long", q:"¿Algo más que quieras que sepa?", hint:"Opcional. Antojos, sueños, lo que quieras.", ph:"Escribe lo que quieras"}
+];
+/* ========================================================= */
+
+{
+const PAL = [["#d9f5e8","#2f9e74"],["#ffe1d3","#d9622f"],["#e7defc","#7a5af5"],["#fff1bd","#a47b00"],["#d6ecff","#2b7fd6"],["#ffd9e8","#d63d7f"]];
+const TAUNTS = ["¿Segura? 🤨","Casi…","Ese botón está tímido","Inténtalo otra vez 😌","Nop","El universo dice que sí","Ya ríndete 💛"];
+const steps = [{type:"intro"}, ...QUESTIONS, {type:"end"}];
+const total = QUESTIONS.length;
+const KEY = "cositas-angie-borrador";
+let i = 0, dir = 1, sent = false;
+let ans = {};
+try { ans = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { ans = {}; }
+
+const $ = s => document.querySelector(s);
+const stage = $("#stage"), prev = $("#prev"), next = $("#next"), fill = $("#fill"), count = $("#count"), kb = $("#kb");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ans)); } catch (e) {} };
+const LET = "ABCDEFGHIJ";
+
+function display(q) {
+  const v = ans[q.id];
+  if (v === undefined || v === "" || (Array.isArray(v) && !v.length)) return "(sin respuesta)";
+  if (q.type === "date") { const [y,m,d] = v.split("-"); return `${d}/${m}/${y}`; }
+  if (Array.isArray(v)) return v.join(", ");
+  if (q.type === "sizes") { const t = q.fields.filter(([k]) => v[k]).map(([k, l]) => `${l}: ${v[k]}`).join(" · "); return t || "(sin respuesta)"; }
+  if (q.type === "scale") return `${v} / ${q.max}`;
+  return String(v);
+}
+
+function mascot() {
+  return `<svg class="mascot" viewBox="0 0 160 130" aria-hidden="true">
+    <ellipse cx="80" cy="122" rx="52" ry="6" fill="#2b2540" opacity=".08"/>
+    <rect x="18" y="30" width="124" height="84" rx="16" fill="var(--bg)" stroke="#2b2540" stroke-width="4"/>
+    <path d="M22 38 L80 80 L138 38" fill="none" stroke="#2b2540" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="60" cy="92" r="4.5" fill="#2b2540"/><circle cx="100" cy="92" r="4.5" fill="#2b2540"/>
+    <path d="M72 100 q8 8 16 0" fill="none" stroke="#2b2540" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="48" cy="102" rx="7" ry="4" fill="#ff9fbf" opacity=".8"/><ellipse cx="112" cy="102" rx="7" ry="4" fill="#ff9fbf" opacity=".8"/>
+    <path d="M80 6 c-6-8-20-2-12 10 l12 12 l12-12 c8-12-6-18-12-10z" fill="var(--ac)"/>
+  </svg>`;
+}
+
+function render() {
+  const s = steps[i];
+  const [bg, ac] = PAL[i % PAL.length];
+  document.documentElement.style.setProperty("--bg", bg);
+  document.documentElement.style.setProperty("--ac", ac);
+  const qn = Math.min(Math.max(i, 0), total);
+  fill.style.width = (s.type === "end" ? 100 : (qn / total) * 100) + "%";
+  count.textContent = s.type === "intro" ? "¡Hola!" : s.type === "end" ? "¡Listo!" : `${i} / ${total}`;
+  prev.hidden = i === 0 || s.type === "end";
+  next.hidden = s.type === "end";
+  next.textContent = s.type === "intro" ? "Empezar →" : i === total ? "Enviar 💌" : "Siguiente →";
+  kb.hidden = s.type === "end";
+
+  let h = "";
+  if (s.type === "intro") {
+    h = `<div class="center">${mascot()}<h1 class="q">${esc(CONFIG.title)}</h1><p class="hint">${esc(CONFIG.intro)}</p></div>`;
+  } else if (s.type === "end") {
+    h = endView();
+  } else {
+    h = `<span class="num">Pregunta ${i}</span><h2 class="q">${esc(s.q)}</h2>${s.hint ? `<p class="hint">${esc(s.hint)}</p>` : ""}${field(s)}<div class="err" id="err"></div>`;
+  }
+  stage.innerHTML = `<div class="slide ${dir < 0 ? "back" : ""}">${h}</div>`;
+  bind(s);
+  if (s.type === "end") send();
+}
+
+function field(s) {
+  const v = ans[s.id];
+  if (s.type === "text") return `<div class="field"><input class="inp" id="f" type="text" autocomplete="off" placeholder="${esc(s.ph || "Escribe aquí…")}" value="${esc(v || "")}"></div>`;
+  if (s.type === "long") return `<div class="field"><textarea class="inp" id="f" placeholder="${esc(s.ph || "Escribe aquí…")}">${esc(v || "")}</textarea></div>`;
+  if (s.type === "date") return `<div class="field"><input class="inp" id="f" type="date" value="${esc(v || "")}"></div>`;
+  if (s.type === "choice") {
+    const sel = Array.isArray(v) ? v : v ? [v] : [];
+    const opts = [...s.options];
+    const otherVal = s.other ? sel.find(x => !s.options.includes(x)) : undefined;
+    if (s.other) opts.push("Otro");
+    return `<div class="opts">${opts.map((o, k) => {
+      const on = o === "Otro" ? otherVal !== undefined : sel.includes(o);
+      return `<button type="button" class="opt ${on ? "on" : ""}" data-o="${esc(o)}"><kbd>${LET[k]}</kbd>${esc(o)}</button>`;
+    }).join("")}${s.other ? `<input class="inp other" id="oth" type="text" placeholder="¿Cuál?" value="${esc(otherVal || "")}" ${otherVal === undefined ? "hidden" : ""}>` : ""}</div>`;
+  }
+  if (s.type === "scale") {
+    const val = v ?? s.start ?? Math.round((s.min + s.max) / 2);
+    return `<div class="scale"><div class="face" id="face"></div><div class="big" id="big">${val}</div>
+      <input type="range" id="f" min="${s.min}" max="${s.max}" value="${val}" aria-label="Puntaje">
+      <div class="ends"><span>${esc(s.lo || s.min)}</span><span>${esc(s.hi || s.max)}</span></div></div>`;
+  }
+  if (s.type === "sizes") return `<div class="sizes">${s.fields.map(([k, l, ph]) => `<label><span>${esc(l)}</span><input class="inp sz" data-k="${esc(k)}" type="text" autocomplete="off" placeholder="${esc(ph || "")}" value="${esc((v || {})[k] || "")}"></label>`).join("")}</div>`;
+  if (s.type === "yesno") return `<div class="yn" id="yn"><button type="button" class="yes" id="yes">Sí 💛</button><button type="button" class="no" id="no">No</button></div><div class="taunt" id="taunt">${v ? "¡Sabía que dirías que sí! 🥰" : ""}</div>`;
+  return "";
+}
+
+const FACES = ["😐","😐","🙂","🙂","😊","😊","😄","😍","🤩","🥳"];
+function bind(s) {
+  const f = $("#f");
+  if (f && s.type !== "scale") {
+    f.addEventListener("input", () => { ans[s.id] = f.value; save(); clearErr(); });
+    setTimeout(() => f.focus({preventScroll: true}), 350);
+  }
+  if (s.type === "scale") {
+    const big = $("#big"), face = $("#face");
+    const upd = () => { big.textContent = f.value; const r = (f.value - s.min) / (s.max - s.min); face.textContent = FACES[Math.round(r * (FACES.length - 1))]; ans[s.id] = Number(f.value); save(); };
+    f.addEventListener("input", upd); upd();
+  }
+  if (s.type === "sizes") {
+    stage.querySelectorAll(".sz").forEach(inp => inp.addEventListener("input", () => { ans[s.id] = {...(ans[s.id] || {}), [inp.dataset.k]: inp.value}; save(); }));
+  }
+  if (s.type === "choice") {
+    const oth = $("#oth");
+    stage.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => pick(s, b.dataset.o)));
+    if (oth) oth.addEventListener("input", () => {
+      const keep = (Array.isArray(ans[s.id]) ? ans[s.id] : ans[s.id] ? [ans[s.id]] : []).filter(x => s.options.includes(x));
+      ans[s.id] = s.multi ? [...keep, oth.value] : oth.value; save(); clearErr();
+    });
+  }
+  if (s.type === "yesno") {
+    let tries = ans[s.id + "_intentos"] || 0;
+    const no = $("#no"), yes = $("#yes"), box = $("#yn"), taunt = $("#taunt");
+    const run = e => {
+      if (e) e.preventDefault();
+      tries++; ans[s.id + "_intentos"] = tries; save();
+      const W = box.clientWidth - no.offsetWidth, H = box.clientHeight - no.offsetHeight;
+      const y = {l: yes.offsetLeft, t: yes.offsetTop, r: yes.offsetLeft + yes.offsetWidth, b: yes.offsetTop + yes.offsetHeight};
+      let x = 0, z = 0;
+      for (let n = 0; n < 20; n++) {
+        x = Math.random() * W; z = Math.random() * H;
+        if (x > y.r + 8 || x + no.offsetWidth < y.l - 8 || z > y.b + 8 || z + no.offsetHeight < y.t - 8) break;
+      }
+      no.style.left = x + "px"; no.style.top = z + "px";
+      taunt.textContent = TAUNTS[(tries - 1) % TAUNTS.length];
+    };
+    no.addEventListener("mouseenter", run); no.addEventListener("touchstart", run, {passive: false});
+    no.addEventListener("click", run); no.addEventListener("focus", () => yes.focus());
+    yes.addEventListener("click", () => { ans[s.id] = "Sí"; save(); taunt.textContent = "¡Sabía que dirías que sí! 🥰"; setTimeout(go, 700); });
+  }
+}
+
+function pick(s, o) {
+  const oth = $("#oth");
+  let sel = Array.isArray(ans[s.id]) ? [...ans[s.id]] : ans[s.id] ? [ans[s.id]] : [];
+  if (o === "Otro") {
+    const has = sel.some(x => !s.options.includes(x));
+    if (s.multi && has) { sel = sel.filter(x => s.options.includes(x)); oth.hidden = true; oth.value = ""; }
+    else { if (!s.multi) sel = []; oth.hidden = false; oth.focus(); if (oth.value) sel.push(oth.value); }
+  } else if (s.multi) {
+    sel = sel.includes(o) ? sel.filter(x => x !== o) : [...sel, o];
+  } else {
+    sel = [o]; if (oth) { oth.hidden = true; oth.value = ""; }
+  }
+  ans[s.id] = s.multi ? sel : (sel[0] || ""); save(); clearErr();
+  stage.querySelectorAll(".opt").forEach(b => {
+    const v = b.dataset.o;
+    b.classList.toggle("on", v === "Otro" ? !oth.hidden : (s.multi ? sel.includes(v) : sel[0] === v));
+  });
+  if (!s.multi && o !== "Otro") setTimeout(go, 380);
+}
+
+function clearErr() { const e = $("#err"); if (e) e.textContent = ""; }
+function valid(s) {
+  if (s.type === "yesno" && ans[s.id] !== "Sí") { $("#taunt").textContent = "Tienes que responder 😌"; return false; }
+  if (!s.required) return true;
+  const v = ans[s.id];
+  if (v === undefined || String(v).trim() === "") { const e = $("#err"); if (e) e.textContent = "Esta sí es obligatoria 🙏"; return false; }
+  return true;
+}
+
+function go() { const s = steps[i]; if (s.type !== "intro" && !valid(s)) return; if (i < steps.length - 1) { i++; dir = 1; render(); } }
+function back() { if (i > 0) { i--; dir = -1; render(); } }
+
+function lines() {
+  const out = QUESTIONS.map(q => [q.q, display(q)]);
+  const t = ans.beso_intentos;
+  if (t) out.push(["Intentos de decir que NO", String(t)]);
+  return out;
+}
+function textSummary() { return `${CONFIG.subject}\n\n` + lines().map(([q, a]) => `• ${q}\n  ${a}`).join("\n\n"); }
+
+function endView() {
+  const wa = `https://wa.me/${encodeURIComponent(CONFIG.whatsapp)}?text=${encodeURIComponent(textSummary())}`;
+  return `<div class="center">${mascot()}<h1 class="q">¡Terminaste!</h1>
+    <p class="status" id="status">Enviando tus respuestas…</p>
+    <ul class="summary">${lines().map(([q, a]) => `<li><b>${esc(q)}</b>${esc(a)}</li>`).join("")}</ul>
+    <div class="acts" id="acts" hidden>
+      <a class="wa" href="${esc(wa)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+      <button type="button" id="copy">Copiar respuestas</button>
+      <button type="button" id="again">Editar</button>
+    </div></div>`;
+}
+
+async function send() {
+  const st = $("#status"), acts = $("#acts");
+  $("#copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(textSummary()); $("#copy").textContent = "¡Copiado!"; } catch (e) { $("#copy").textContent = "No se pudo copiar"; } });
+  $("#again").addEventListener("click", () => { sent = false; i = 1; dir = -1; render(); });
+  if (sent) { st.textContent = CONFIG.thanks; acts.hidden = false; return; }
+  if (!CONFIG.emailTo) { st.textContent = "Envíame tus respuestas con el botón de abajo 👇"; acts.hidden = false; return; }
+  const body = { _subject: CONFIG.subject, _template: "table", _captcha: "false" };
+  lines().forEach(([q, a]) => { body[q] = a; });
+  try {
+    const r = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(CONFIG.emailTo), {
+      method: "POST", headers: {"Content-Type": "application/json", "Accept": "application/json"}, body: JSON.stringify(body)
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || String(d.success) === "false") throw new Error(d.message || "error");
+    sent = true; st.textContent = CONFIG.thanks; confetti();
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    acts.hidden = false; $("#again").hidden = true;
+  } catch (e) {
+    st.textContent = "Ups, no se pudieron enviar automáticamente. Usa WhatsApp o copia tus respuestas 👇";
+    acts.hidden = false;
+  }
+}
+
+function confetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cols = PAL.map(p => p[1]).concat(["#ffd166", "#ff9fbf"]);
+  for (let k = 0; k < 70; k++) {
+    const c = document.createElement("i");
+    c.className = "conf";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = cols[k % cols.length];
+    c.style.animationDuration = 2 + Math.random() * 2.5 + "s";
+    c.style.animationDelay = Math.random() * .6 + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 5500);
+  }
+}
+
+next.addEventListener("click", go);
+prev.addEventListener("click", back);
+document.addEventListener("keydown", e => {
+  const s = steps[i], tag = e.target.tagName;
+  if (e.key === "Enter" && (tag !== "TEXTAREA" || e.ctrlKey || e.metaKey) && tag !== "BUTTON" && tag !== "A") { e.preventDefault(); go(); return; }
+  if (tag === "INPUT" || tag === "TEXTAREA") return;
+  if (s.type === "choice") {
+    const k = LET.indexOf(e.key.toUpperCase());
+    const opts = [...s.options, ...(s.other ? ["Otro"] : [])];
+    if (k >= 0 && k < opts.length) { e.preventDefault(); pick(s, opts[k]); }
+  }
+  if (e.key === "ArrowLeft" && s.type !== "end") back();
+  if (e.key === "ArrowRight" && s.type !== "end") go();
+});
+render();
+}
+</script>
+</body>
+</html>
