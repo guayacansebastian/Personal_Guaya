@@ -118,9 +118,10 @@ nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px;align-it
    CONFIGURACIÓN: edita solo esta parte
    ========================================================= */
 const CONFIG = {
-  // URL de la aplicación web de Google Apps Script (ver guardar-respuestas.gs).
-  // El script escribe cada envío como tabla en respuestas/respuestas.md del repositorio.
-  endpoint: "",
+  // Correo donde llegan las respuestas, en forma de tabla (vía FormSubmit, gratis).
+  // La primera vez llega un correo de FormSubmit para activar: solo hay que hacer clic.
+  emailTo: "guayacansebastian@gmail.com",
+  subject: "💌 Cositas de Angie Valeria",
   title: "Angie Valeria, este formulario es para saber cositas sobre ti",
   intro: "Para preguntarlas una sola vez y no olvidarlas nunca 💛. Responde con calma, no hay respuestas incorrectas.",
   thanks: "¡Gracias, mi amor! Ya quedó todo guardadito conmigo 💛"
@@ -134,9 +135,7 @@ const QUESTIONS = [
   {id:"dulce", type:"text", q:"¿Y tu postre o antojo dulce favorito?", ph:"Chocolate, helado, torta de…"},
   {id:"joyas", type:"choice", multi:true, q:"¿Qué joyería te gusta usar?", hint:"Puedes elegir varias.", options:["Aretes","Collares","Pulseras","Anillos","Tobilleras","Relojes"], other:true},
   {id:"metal", type:"choice", q:"¿Dorado, plateado o…?", options:["Dorado","Plateado","Oro rosa","Me da igual si es lindo"]},
-  {id:"estilo", type:"choice", q:"¿Qué estilo de joyería va más contigo?", options:["Delicada y minimalista","Llamativa, que se note","Vintage o con historia","Divertida y de colores"]},
   {id:"aromas", type:"choice", multi:true, q:"¿Qué aromas te enamoran?", hint:"Para perfumes, velas, cremas… Puedes elegir varios.", options:["Florales","Dulces (vainilla, caramelo)","Frutales o cítricos","Amaderados","Frescos, a limpio"], other:true},
-  {id:"perfume", type:"text", q:"¿Hay algún perfume que ames o que siempre hayas querido?", ph:"Marca y nombre, si te acuerdas"},
   {id:"tallas", type:"sizes", q:"Ahora sí, las tallas 🤫", hint:"Solo para atinarle a la primera. Deja en blanco lo que no sepas.", fields:[
     ["camisas","Camisas / blusas","Ej. S"],["camisetas","Camisetas","Ej. M"],["pantalones","Pantalones","Ej. 8 o 28"],
     ["zapatos","Zapatos","Ej. 37"],["medias","Medias","Ej. talla única"],["brasier","Lencería: brasier","Ej. 34B"],
@@ -146,7 +145,6 @@ const QUESTIONS = [
   {id:"practico", type:"long", q:"Un regalo COMPLETAMENTE práctico que te encantaría", hint:"Algo que de verdad usarías todos los días.", ph:"Ej. una buena cafetera, un morral…"},
   {id:"planes", type:"choice", multi:true, q:"¿Qué experiencias te harían feliz como regalo?", hint:"Puedes elegir varias.", options:["Cena especial","Escapada de fin de semana","Día de spa","Concierto o show","Clase de algo nuevo","Picnic bonito"], other:true},
   {id:"amor", type:"choice", q:"¿Qué te hace sentir más querida?", options:["Palabras bonitas","Tiempo juntos","Regalos y detalles","Que me ayuden con cosas","Abrazos y besos"]},
-  {id:"sorpresa", type:"scale", q:"¿Qué tanto te gustan las sorpresas?", min:1, max:10, start:7, lo:"Prefiero elegir yo", hi:"¡Sorpréndeme!"},
   {id:"nogusta", type:"long", q:"¿Algo que NO te guste recibir o que deba evitar?", hint:"Alergias, colores, olores, cosas que ya tienes de sobra…", ph:"Mejor saberlo ahora 😅"},
   {id:"beso", type:"yesno", q:"Pregunta muy seria: ¿me debes un beso de los largos la próxima vez que nos veamos? 😏", hint:"Solo hay una respuesta correcta."},
   {id:"extra", type:"long", q:"¿Algo más que quieras que sepa?", hint:"Opcional. Antojos, sueños, lo que quieras.", ph:"Escribe lo que quieras"}
@@ -342,14 +340,15 @@ async function send() {
   $("#again").addEventListener("click", () => { i = 1; dir = -1; render(); });
   $("#retry").addEventListener("click", () => { acts.hidden = true; st.textContent = "Guardando tus respuestas…"; send(); });
   if (sent) { st.textContent = CONFIG.thanks; return; }
-  if (!CONFIG.endpoint) { st.textContent = "Falta configurar dónde guardar las respuestas."; acts.hidden = false; return; }
+  const body = {_subject: CONFIG.subject, _template: "table", _captcha: "false"};
+  lines().forEach(([q, a], k) => { body[`${k + 1}. ${q}`] = a; });
   try {
-    const r = await fetch(CONFIG.endpoint, {
-      method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"},
-      body: JSON.stringify({respuestas: lines()})
+    const r = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(CONFIG.emailTo), {
+      method: "POST", headers: {"Content-Type": "application/json", "Accept": "application/json"},
+      body: JSON.stringify(body)
     });
-    const d = await r.json();
-    if (!d.ok) throw new Error(d.error || "error");
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || String(d.success) === "false") throw new Error(d.message || "error");
     sent = true; st.textContent = CONFIG.thanks; confetti();
     try { localStorage.removeItem(KEY); } catch (e) {}
   } catch (e) {
