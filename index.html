@@ -341,19 +341,34 @@ async function send() {
   if (sent) { st.textContent = CONFIG.thanks; return; }
   const body = {_subject: CONFIG.subject, _template: "table", _captcha: "false"};
   lines().forEach(([q, a], k) => { body[`${k + 1}. ${q}`] = a; });
+  const done = () => { sent = true; st.textContent = CONFIG.thanks; confetti(); try { localStorage.removeItem(KEY); } catch (e) {} };
   try {
     const r = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(CONFIG.emailTo), {
       method: "POST", headers: {"Content-Type": "application/json", "Accept": "application/json"},
       body: JSON.stringify(body)
     });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok || String(d.success) === "false") throw new Error(d.message || "error");
-    sent = true; st.textContent = CONFIG.thanks; confetti();
-    try { localStorage.removeItem(KEY); } catch (e) {}
-  } catch (e) {
-    st.textContent = "Ups, no se pudieron enviar (" + (e && e.message ? e.message : "error") + "). Inténtalo de nuevo.";
-    acts.hidden = false;
-  }
+    if (r.ok && String(d.success) !== "false") { done(); return; }
+    console.warn("FormSubmit ajax:", r.status, d.message);
+  } catch (e) { console.warn("FormSubmit ajax falló:", e); }
+  // Respaldo: envío clásico de formulario HTML a un iframe oculto
+  try { await classic(body); done(); }
+  catch (e) { st.textContent = "Ups, no se pudieron enviar. Revisa tu conexión e inténtalo de nuevo."; acts.hidden = false; }
+}
+
+function classic(body) {
+  return new Promise((ok, fail) => {
+    const name = "fs" + Date.now();
+    const fr = document.createElement("iframe");
+    fr.name = name; fr.hidden = true; fr.setAttribute("aria-hidden", "true");
+    const f = document.createElement("form");
+    f.method = "POST"; f.action = "https://formsubmit.co/" + encodeURIComponent(CONFIG.emailTo); f.target = name; f.hidden = true;
+    Object.entries(body).forEach(([k, v]) => { const inp = document.createElement("input"); inp.type = "hidden"; inp.name = k; inp.value = v; f.appendChild(inp); });
+    const t = setTimeout(() => fail(new Error("tiempo agotado")), 20000);
+    fr.addEventListener("load", () => { clearTimeout(t); ok(); setTimeout(() => { fr.remove(); f.remove(); }, 1000); });
+    document.body.append(fr, f);
+    f.submit();
+  });
 }
 
 function confetti() {
