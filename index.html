@@ -131,31 +131,31 @@ const CONFIG = {
 
 // Tipos: text, long, date, choice (multi:true para varias, other:true para "Otro"), scale, yesno
 const QUESTIONS = [
-  {id:"color", type:"text", q:"¿Cuál es tu color favorito?", hint:"Si tienes varios, ponlos todos.", ph:"Ej. lila, verde menta…"},
-  {id:"flores", type:"choice", multi:true, q:"¿Qué flores te gustan más?", hint:"Puedes elegir varias.", options:["Rosas","Girasoles","Tulipanes","Lirios","Orquídeas","Margaritas"], other:true},
-  {id:"salado", type:"text", q:"¿Cuál es tu comida salada favorita?", ph:"Esa que pedirías siempre"},
-  {id:"dulce", type:"text", q:"¿Y tu postre o antojo dulce favorito?", ph:"Chocolate, helado, torta de…"},
-  {id:"joyas", type:"choice", multi:true, q:"¿Qué joyería te gusta usar?", hint:"Puedes elegir varias.", options:["Aretes","Collares","Pulseras","Anillos","Tobilleras","Relojes"], other:true},
-  {id:"aromas", type:"choice", multi:true, q:"¿Qué aromas te enamoran?", hint:"Para perfumes, velas, cremas… Puedes elegir varios.", options:["Florales","Dulces (vainilla, caramelo)","Frutales o cítricos","Amaderados","Frescos, a limpio"], other:true},
+  {id:"color", sticker:8, type:"text", q:"¿Cuál es tu color favorito?", hint:"Si tienes varios, ponlos todos.", ph:"Ej. lila, verde menta…"},
+  {id:"flores", sticker:1, type:"choice", multi:true, q:"¿Qué flores te gustan más?", hint:"Puedes elegir varias.", options:["Rosas","Girasoles","Tulipanes","Lirios","Orquídeas","Margaritas"], other:true},
+  {id:"salado", sticker:6, type:"text", q:"¿Cuál es tu comida salada favorita?", ph:"Esa que pedirías siempre"},
+  {id:"dulce", sticker:2, type:"text", q:"¿Y tu postre o antojo dulce favorito?", ph:"Chocolate, helado, torta de…"},
+  {id:"joyas", sticker:10, type:"choice", multi:true, q:"¿Qué joyería te gusta usar?", hint:"Puedes elegir varias.", options:["Aretes","Collares","Pulseras","Anillos","Tobilleras","Relojes"], other:true},
+  {id:"aromas", sticker:5, type:"choice", multi:true, q:"¿Qué aromas te enamoran?", hint:"Para perfumes, velas, cremas… Puedes elegir varios.", options:["Florales","Dulces (vainilla, caramelo)","Frutales o cítricos","Amaderados","Frescos, a limpio"], other:true},
   {id:"tallas", sticker:4, type:"sizes", q:"Ahora sí, las tallas 🤫", hint:"Solo para atinarle a la primera. Deja en blanco lo que no sepas.", fields:[
     ["camisas","Camisas / blusas","Ej. S"],["camisetas","Camisetas","Ej. M"],["pantalones","Pantalones","Ej. 8 o 28"],
     ["zapatos","Zapatos","Ej. 37"],["medias","Medias","Ej. talla única"],["brasier","Lencería: brasier","Ej. 34B"],
     ["panty","Lencería: panty","Ej. S"],["anillo","Anillo","Ej. 6"],["accesorios","Otros accesorios","Ej. correa M"]]},
-  {id:"marcas", type:"text", q:"¿Tienes tiendas o marcas favoritas?", ph:"Ropa, maquillaje, lo que sea"},
-  {id:"nopractico", type:"long", q:"Un regalo NADA práctico, pero que te parezca lindo o divertido", hint:"Ese que no sirve para nada pero te haría sonreír.", ph:"Ej. un peluche gigante de…"},
-  {id:"practico", type:"long", q:"Un regalo COMPLETAMENTE práctico que te encantaría", hint:"Algo que de verdad usarías todos los días.", ph:"Ej. una buena cafetera, un morral…"},
-  {id:"planes", type:"choice", multi:true, q:"¿Qué experiencias te harían feliz como regalo?", hint:"Puedes elegir varias.", options:["Cena especial","Escapada de fin de semana","Día de spa","Concierto o show","Clase de algo nuevo","Picnic bonito"], other:true},
+  {id:"marcas", sticker:9, type:"text", q:"¿Tienes tiendas o marcas favoritas?", ph:"Ropa, maquillaje, lo que sea"},
+  {id:"nopractico", sticker:2, type:"long", q:"Un regalo NADA práctico, pero que te parezca lindo o divertido", hint:"Ese que no sirve para nada pero te haría sonreír.", ph:"Ej. un peluche gigante de…"},
+  {id:"practico", sticker:7, type:"long", q:"Un regalo COMPLETAMENTE práctico que te encantaría", hint:"Algo que de verdad usarías todos los días.", ph:"Ej. una buena cafetera, un morral…"},
+  {id:"planes", sticker:8, type:"choice", multi:true, q:"¿Qué experiencias te harían feliz como regalo?", hint:"Puedes elegir varias.", options:["Cena especial","Escapada de fin de semana","Día de spa","Concierto o show","Clase de algo nuevo","Picnic bonito"], other:true},
   {id:"amor", sticker:3, type:"choice", q:"¿Qué te hace sentir más querida?", options:["Palabras bonitas","Tiempo juntos","Regalos y detalles","Que me ayuden con cosas","Abrazos y besos"]},
-  {id:"nogusta", type:"long", q:"¿Algo que NO te guste recibir o que deba evitar?", hint:"Alergias, colores, olores, cosas que ya tienes de sobra…", ph:"Mejor saberlo ahora 😅"},
-  {id:"extra", type:"long", q:"¿Algo más que quieras que sepa?", hint:"Opcional. Antojos, sueños, lo que quieras.", ph:"Escribe lo que quieras"},
-  {id:"chunchullo", sticker:2, type:"yesno", q:"¿Vamos por chunchullo asado con arroz y papa salada? 🤤", hint:"Piénsalo bien… o no tanto."}
+  {id:"nogusta", sticker:12, type:"long", q:"¿Algo que NO te guste recibir o que deba evitar?", hint:"Alergias, colores, olores, cosas que ya tienes de sobra…", ph:"Mejor saberlo ahora 😅"},
+  {id:"extra", sticker:5, type:"long", q:"¿Algo más que quieras que sepa?", hint:"Opcional. Antojos, sueños, lo que quieras.", ph:"Escribe lo que quieras"},
+  {id:"chunchullo", sticker:11, type:"yesno", q:"¿Vamos por chunchullo asado con arroz y papa salada? 🤤", hint:"Piénsalo bien… o no tanto."}
 ];
 /* ========================================================= */
 
 {
 const PAL = [["#d9f5e8","#2f9e74"],["#ffe1d3","#d9622f"],["#e7defc","#7a5af5"],["#fff1bd","#a47b00"],["#d6ecff","#2b7fd6"],["#ffd9e8","#d63d7f"]];
 const TAUNTS = ["¿Segura? 🤨","Casi…","Ese botón está tímido","Inténtalo otra vez 😌","Nop","El universo dice que sí","Ya ríndete 💛"];
-const STICKERS = [4, 2, 1, 3]; // archivos stickers/1.webp, 2.webp… (rotan si la pregunta no tiene "sticker")
+const STICKERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; // archivos stickers/1.webp, 2.webp… (rotan si la pregunta no tiene "sticker")
 const stk = (n, big) => `<img class="stk${big ? " big" : ""}" src="stickers/${n}.webp" alt="" draggable="false">`;
 const steps = [{type:"intro"}, ...QUESTIONS, {type:"end"}];
 const total = QUESTIONS.length;
